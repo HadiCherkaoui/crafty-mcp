@@ -148,6 +148,38 @@ describe("CraftyClient", () => {
       const result = await client.get("/servers");
       expect(result).toEqual(payload);
     });
+
+    it("returns the envelope when the response has no data field", async () => {
+      mockFetch.mockResolvedValueOnce(mockResponse({ status: "ok" }));
+      const result = await client.post("/servers/1/action/start_server");
+      expect(result).toEqual({ status: "ok" });
+    });
+
+    it("keeps a null data field as null", async () => {
+      mockFetch.mockResolvedValueOnce(okResponse(null));
+      const result = await client.get("/servers/1");
+      expect(result).toBeNull();
+    });
+
+    it("postRaw — sends the body untouched as text/plain", async () => {
+      mockFetch.mockResolvedValueOnce(mockResponse({ status: "ok" }));
+      const result = await client.postRaw("/servers/1/stdin", 'say "hi"');
+      const [url, init] = mockFetch.mock.calls[0]!;
+      const headers = (init as RequestInit).headers as Record<string, string>;
+      expect(url).toBe("https://crafty.test/api/v2/servers/1/stdin");
+      expect((init as RequestInit).method).toBe("POST");
+      expect((init as RequestInit).body).toBe('say "hi"');
+      expect(headers["Content-Type"]).toBe("text/plain");
+      expect(headers["Authorization"]).toBe("Bearer test-token");
+      expect(result).toEqual({ status: "ok" });
+    });
+
+    it("postRaw — throws CraftyApiError when status=error", async () => {
+      mockFetch.mockResolvedValueOnce(errorResponse("SERVER_NOT_RUNNING", "SERVER NOT RUNNING", 200));
+      await expect(client.postRaw("/servers/1/stdin", "list")).rejects.toBeInstanceOf(
+        CraftyApiError
+      );
+    });
   });
 
   // ---- error handling ----

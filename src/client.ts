@@ -54,11 +54,8 @@ export class CraftyClient {
         );
       }
 
-      // Crafty API actions (start/stop/restart/delete/backup) return
-      // {"status":"ok"} with no "data" field.  Returning undefined here
-      // would cause JSON.stringify(undefined) → undefined (not a string),
-      // which violates the MCP content schema and crashes the transport.
-      // Fall back to the full envelope so callers always get a value.
+      // Actions answer {"status":"ok"} with no data. Tools JSON.stringify the result,
+      // and stringify(undefined) is not a string, so return the envelope instead.
       const data = (json as unknown as CraftyResponse<T>).data;
       return (data !== undefined ? data : json) as T;
     } catch (error) {
