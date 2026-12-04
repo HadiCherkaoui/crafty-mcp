@@ -4,6 +4,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CraftyClient } from "./client.js";
@@ -45,6 +46,9 @@ function getConfig(): CraftyConfig {
  */
 const SOURCE_URL = "https://gitlab.cherkaoui.ch/HadiCherkaoui/crafty-mcp";
 
+// package.json sits outside rootDir, so tsc cannot import it. npm always ships it next to dist/.
+const { version: VERSION } = createRequire(import.meta.url)("../package.json") as { version: string };
+
 async function main(): Promise<void> {
   const config = getConfig();
   const client = new CraftyClient(config);
@@ -56,7 +60,7 @@ async function main(): Promise<void> {
   const server = new McpServer(
     {
       name: "crafty-mcp",
-      version: "0.1.0",
+      version: VERSION,
       title: "Crafty Controller MCP",
       websiteUrl: SOURCE_URL,
     },
