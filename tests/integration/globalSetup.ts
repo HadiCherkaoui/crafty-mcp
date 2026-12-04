@@ -11,7 +11,8 @@ const CONFIG_DIR = join("tests", "docker", "config");
 const CREDS_FILE = join(CONFIG_DIR, "default-creds.txt");
 const SESSION_FILE = ".test-session.json";
 const COMPOSE_FILE = "tests/docker-compose.test.yml";
-const MAX_WAIT_MS = 120_000;
+// Crafty's first boot takes about 70 s on an idle CI runner.
+const MAX_WAIT_MS = 300_000;
 const POLL_INTERVAL_MS = 2_000;
 
 async function waitForCrafty(): Promise<void> {

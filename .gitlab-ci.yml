@@ -30,6 +30,9 @@ test-unit:
 test-integration:
   stage: test
   image: docker:28.0.4
+  # A branch and a tag pipeline start together on a release, and two Crafty
+  # containers booting at once on one runner miss the readiness timeout.
+  resource_group: crafty-integration
   services:
     - name: docker:28.0.4-dind
       alias: docker
